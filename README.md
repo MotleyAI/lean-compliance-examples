@@ -1,0 +1,53 @@
+# Lean compliance examples
+
+Small, fully checked examples of encoding compliance and operations rules in Lean 4, for a
+workflow where:
+
+1. an LLM (with human review) turns a compliance document into Lean rules, once;
+2. at runtime, an LLM turns messy inputs (letters, tickets, emails) into typed facts;
+3. Lean-verified code decides which actions the rules require.
+
+Lean only checks step 3. Whether the rules match the document and whether the facts match the
+input are outside what Lean can check, so those need review and provenance. The examples
+show what the checked part can guarantee.
+
+## The pattern
+
+Every example follows the same four steps:
+
+1. **Specification**: the rules as an inductive relation, one constructor per rule. Exceptions
+   and priorities are explicit side conditions.
+2. **Evaluator**: a plain function computing the answer. It is the only thing that runs at runtime;
+   no proof search per query.
+3. **Equivalence**: a theorem, proven once, that the evaluator agrees with the specification.
+4. **Properties of the rule set**: consistency (never two different actions), coverage (always some
+   action), and domain-specific safety properties, all checked before any input arrives.
+
+Rules are not written as `axiom`s: an inconsistent rule set would then let Lean prove anything.
+`AxiomPitfall.lean` demonstrates this.
+
+## Examples
+
+| File | What it shows |
+|---|---|
+| [`Basic.lean`](ComplianceExamples/Basic.lean) | Breach notification with an encryption exception. The four steps in their simplest form, plus three-valued answers (required / not required / undetermined, with the questions that would settle it) proven sound for partial facts. |
+| [`AxiomPitfall.lean`](ComplianceExamples/AxiomPitfall.lean) | Two reasonable rules written as axioms contradict each other, and Lean then proves an unrelated conclusion. |
+| [`Enforcement.lean`](ComplianceExamples/Enforcement.lean) | Does a customer match the subject of an enforcement letter (asset freeze, sanctions, information request)? If so, block, suspend or do nothing. Prioritized identity rules (a conflicting passport or date of birth overrides agreeing names), proofs of consistency and coverage, and properties such as "name and date of birth alone never block" and "sanctions are never treated more leniently than a freeze". |
+| [`Bitemporal.lean`](ComplianceExamples/Bitemporal.lean) | Builds on `Enforcement`. Letters, revocations and backdated KYC corrections arrive as messages with a valid time and a transaction time, often late or out of order. Proves that the result doesn't depend on arrival order or duplicate delivery, and that a decision on day `t` never uses messages received after `t`. Models the account's current status and a reconciler, and runs a scenario with audit queries ("what did we know then vs. what do we know now"). |
+
+The rules are invented for illustration and are not taken from any real regulation.
+
+## Building
+
+```sh
+lake build
+```
+
+The build is the test suite: every theorem is checked, and the `#guard` lines evaluate the
+scenarios and fail the build if any answer changes.
+
+## Related work
+
+- [Catala](https://catala-lang.org/): a language for legislation built around exceptions with priorities.
+- [s(CASP)](https://github.com/SWI-Prolog/sCASP): goal-directed answer set programming that gives a justification for each answer.
+- L4 and Logical English: languages for encoding legal rules as logic.
