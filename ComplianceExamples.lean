@@ -2,3 +2,4 @@ import ComplianceExamples.Basic
 import ComplianceExamples.AxiomPitfall
 import ComplianceExamples.Enforcement
 import ComplianceExamples.Bitemporal
+import ComplianceExamples.Obligations
