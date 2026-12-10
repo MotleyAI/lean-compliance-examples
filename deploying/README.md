@@ -8,20 +8,25 @@ Lean compiles to C and from there to native code, so the evaluators run as ordin
 functions with no proof search at runtime. Lean has no official Python bindings. The Python
 packages that do exist (LeanDojo, PyPantograph, lean-interact) drive the Lean elaborator for
 theorem proving; they are not meant for calling compiled functions. There is also no Lean-to-Rust
-compiler. The established patterns are:
+compiler. The established routes are:
 
-| Pattern | Use it when | Example here |
-|---|---|---|
-| [1. Executable, JSON over stdio](#1-executable-json-over-stdio) | Default for Python or any other language | `Main.lean`, `SubprocessClient` |
-| [2. Shared library, C shim, ctypes](#2-shared-library-c-shim-ctypes) | You need in-process calls (latency, no child process) | `ffi/`, `FfiClient` |
-| [3. Rust, verified with Aeneas](#3-rust-verified-with-aeneas) | The deployed code has to be Rust | none (see below) |
+| Target | Route | Use it when | Example here |
+|---|---|---|---|
+| [Python](#python-compiled-lean-behind-a-json-interface) | [Executable, JSON over stdio](#executable-json-over-stdio) | Default; also works from any other language | `Main.lean`, `SubprocessClient` |
+| [Python](#python-compiled-lean-behind-a-json-interface) | [Shared library, C shim, ctypes](#shared-library-c-shim-ctypes) | You need in-process calls (latency, no child process) | `ffi/`, `FfiClient` |
+| [Rust](#rust-verified-with-aeneas) | Rust code proven equal to the Lean evaluator | The deployed code has to be Rust | none yet |
 
-Patterns 1 and 2 share one Lean entry point, `ComplianceDeploy.handle : String → String`
+## Python: compiled Lean behind a JSON interface
+
+Both Python routes run the code Lean compiles from the examples, and both call the same Lean
+function, `ComplianceDeploy.handle : String → String`
 ([`ComplianceDeploy/Api.lean`](ComplianceDeploy/Api.lean)). It takes a JSON request and returns a
-JSON reply, so the JSON layer is the only hand-written code between the caller and the verified
-evaluators.
+JSON reply. The routes differ only in how the string gets there: through a pipe to a separate
+process, or through a function call in the same process. So the JSON interface and the Python
+models below apply to both. The JSON layer is the only hand-written code between the caller and
+the verified evaluators.
 
-## The JSON layer
+### The JSON interface
 
 [`ComplianceDeploy/Json.lean`](ComplianceDeploy/Json.lean) derives `ToJson`/`FromJson` for the rule
 types, without touching the example files. The derived encoding:
@@ -92,17 +97,17 @@ log = [
 [`python/tests/scenario.py`](python/tests/scenario.py) builds the full scenarios of examples 4 and 5
 this way, including the actions log (`Done`, `Deed`) used by `report`.
 
-[`DeployTests.lean`](DeployTests.lean) checks at build time that every type round-trips through JSON,
-and that `handle` gives the same answers as calling the evaluators directly on every day of the
-example scenarios.
+Both clients below take these models and return them: `evaluate`, `required_status` and `report`
+correspond to the three `op`s.
 
-## 1. Executable, JSON over stdio
+### Executable, JSON over stdio
 
 [`Main.lean`](Main.lean) is a `lean_exe` that reads one JSON request per line on stdin and writes one
 reply per line on stdout. A caller starts it once and keeps it running, the same model as Lean's
 REPL and language server: a long-lived process speaking JSON over stdio.
 
 ```bash
+cd deploying
 lake build compliance-server
 echo '{"op":"evaluate","letter":{"kind":"assetFreeze","subject":{"fullName":"A"}},"customer":{"fullName":"A"}}' \
   | .lake/build/bin/compliance-server
@@ -129,8 +134,8 @@ to.
 
 **Concurrency and failure.** `SubprocessClient` serializes calls with a lock, so for parallelism run
 several processes. If the process dies, every later call raises `ComplianceError` with its exit code,
-and the client does not restart it. A long-running service should catch that and start a new client. The same binary can
-sit behind an HTTP server or a queue worker in any language.
+and the client does not restart it. A long-running service should catch that and start a new
+client. The same binary can sit behind an HTTP server or a queue worker in any language.
 
 **Pros:** no FFI, no shared runtime state; a crash can't take down the caller; any language can
 call it.
@@ -139,10 +144,11 @@ call it.
 laptop: about 11 µs per small `evaluate` request, including Pydantic serialization, and about 50 µs
 for `requiredStatus` over example 4's eight-message log.
 
-## 2. Shared library, C shim, ctypes
+### Shared library, C shim, ctypes
 
 Lean's officially supported "reverse FFI": mark a function `@[export some_c_name]`, build the library
-as a shared object, initialize the Lean runtime once, then call it from C.
+as a shared object, initialize the Lean runtime once, then call it from C. Here `handle` is exported
+as `compliance_handle`.
 
 ```bash
 cd deploying
@@ -159,11 +165,6 @@ the toolchain, so `ffi/build/` contains four libraries:
 | `libcompliance__deploy_ComplianceDeploy.so` | `handle` and the JSON layer |
 | `libcompliance__examples_ComplianceExamples.so` | the rules from the examples |
 | `libleanshared.so` | the Lean runtime and standard library (about 240 MB) |
-
-**Shipping it.** `libcompliance.so` is linked with an rpath of `$ORIGIN`, so it finds the other
-three in its own directory. Copy the folder as a whole and keep the four files together. Moving
-`libcompliance.so` on its own breaks loading. The glibc requirement is the same as for the
-executable: 2.17 or later, x86-64 Linux, no musl.
 
 The shim is needed because ctypes can't call `lean.h`'s `static inline` helpers (`lean_string_cstr`,
 `lean_dec_ref`, `lean_io_result_is_ok`). It exposes a plain C API instead:
@@ -198,6 +199,11 @@ functions over the rule types directly would mean building and reading Lean obje
 structure, `Option` and `List` is a reference-counted `lean_object*`, enums are `uint8_t`, and `Nat`
 may be a big number. Getting reference counts wrong there corrupts memory silently.
 
+**Shipping it.** `libcompliance.so` is linked with an rpath of `$ORIGIN`, so it finds the other
+three in its own directory. Copy the folder as a whole and keep the four files together. Moving
+`libcompliance.so` on its own breaks loading. The glibc requirement is the same as for the
+executable: 2.17 or later, x86-64 Linux, no musl.
+
 **Pros:** in-process, no child process. A small request takes about 2 µs inside the library and
 7 µs including Pydantic.
 
@@ -205,8 +211,26 @@ may be a big number. Getting reference counts wrong there corrupts memory silent
 caller down; the generated symbol names (`initialize_<package>_<module>`) change with package and
 module names.
 
-## 3. Rust, verified with Aeneas
+### Tests
 
+Requires elan (the Lean toolchain is picked up from `lean-toolchain`), a C compiler and
+[uv](https://docs.astral.sh/uv/).
+
+```bash
+cd deploying/python
+uv run pytest
+```
+
+This builds the Lean package, the executable and the shared library. The Lean build runs
+[`DeployTests.lean`](DeployTests.lean), which checks that every type round-trips through JSON and
+that `handle` gives the same answers as calling the evaluators directly on every day of the example
+scenarios. pytest then runs the examples' checks through both clients
+([`tests/test_rules.py`](python/tests/test_rules.py)), along with error handling, a dead server
+process and concurrent calls ([`tests/test_errors.py`](python/tests/test_errors.py)).
+
+## Rust: verified with Aeneas
+
+Nothing in the Python section applies here: there is no JSON layer and no compiled Lean at runtime.
 There is no Lean backend that emits Rust. The established route runs the other way:
 [Aeneas](https://github.com/AeneasVerif/aeneas) translates Rust into Lean, where you prove it correct.
 
@@ -235,33 +259,20 @@ Things to know before starting:
   those, which can differ from the ones this repository uses.
 - Installing it needs Nix, or OCaml/opam for Aeneas plus a pinned Rust nightly for Charon.
 
-There is no runnable example of this pattern here yet, because it needs that toolchain installed.
+There is no runnable example of this route here yet, because it needs that toolchain installed.
 
 ## What is and isn't verified
 
-The theorems are about the Lean definitions, as checked by the kernel. In patterns 1 and 2, the
-code that runs is what Lean's compiler produced from those definitions, together with runtime
-primitives (`String`, `Nat` arithmetic, JSON parsing) implemented in C. Neither the compiler nor
-these primitives are formally verified. They are, however, what every compiled Lean program
-(including Lean itself) relies on. The `#guard` checks in the examples and in `DeployTests.lean`
-run the same compiled code and compare it with expected answers. In pattern 3, the trusted base is
-Charon, Aeneas and `rustc` instead.
+The theorems are about the Lean definitions, as checked by the kernel.
+
+- **Python routes:** the code that runs is what Lean's compiler produced from those definitions,
+  together with runtime primitives (`String`, `Nat` arithmetic, JSON parsing) implemented in C.
+  Neither the compiler nor these primitives are formally verified. They are, however, what every
+  compiled Lean program (including Lean itself) relies on. The `#guard` checks in the examples and
+  in `DeployTests.lean` run the same compiled code and compare it with expected answers.
+- **Rust route:** the code that runs is the Rust you wrote, and the proof covers it directly. The
+  trusted base is Charon, Aeneas and `rustc` instead of Lean's compiler.
 
 Either way, the JSON or Rust boundary only guarantees that the evaluator gets well-typed input.
 Whether the input matches the source document is still the job of review and provenance, as
 described in the [main README](../README.md).
-
-## Running the tests
-
-Requires elan (the Lean toolchain is picked up from `lean-toolchain`), a C compiler and
-[uv](https://docs.astral.sh/uv/).
-
-```bash
-cd deploying/python
-uv run pytest
-```
-
-This builds the Lean package, which runs the `DeployTests.lean` checks, the executable and the
-shared library. It then runs the examples' checks through both Python clients
-([`tests/test_rules.py`](python/tests/test_rules.py)), along with error handling and concurrent
-calls.
