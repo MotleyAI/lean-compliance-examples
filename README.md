@@ -58,4 +58,5 @@ scenarios and fail the build if any answer changes.
 
 - [Catala](https://catala-lang.org/): a language for legislation built around exceptions with priorities.
 - [s(CASP)](https://github.com/SWI-Prolog/sCASP): goal-directed answer set programming that gives a justification for each answer.
-- L4 and Logical English: languages for encoding legal rules as logic.
+- [L4](https://github.com/legalese/l4-ide) and [Logical English](https://logicalcontracts.com/logical-english/): languages for encoding legal rules as logic.
+- [HumanLean](https://humanlean.ai/) ([paper](https://www.sri.inf.ethz.ch/publications/yuhao26humanlean), ETH Zurich): AI agents that formalize mathematical papers in Lean so that each formal statement can be checked against the claim it came from. That is the same review problem as checking Lean rules against a compliance document.
