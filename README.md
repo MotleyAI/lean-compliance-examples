@@ -22,11 +22,47 @@ Every example follows the same four steps:
 3. **Equivalence**: a theorem, proven once, that the evaluator agrees with the specification.
 4. **Properties of the rule set**: consistency (never two conflicting actions, such as block and do
    nothing; actions that add up, such as notify and log, can be required together), coverage where the
-   actions are alternative outcomes (always exactly one), and domain-specific safety properties, all
-   checked before any input arrives.
+   actions are alternative outcomes (always exactly one), and
+   [domain-specific safety properties](#domain-specific-safety-properties), all checked before any
+   input arrives.
 
 Rules are not written as `axiom`s: an inconsistent rule set would then let Lean prove anything.
 `AxiomPitfall.lean` demonstrates this ([`AxiomPitfall.md`](ComplianceExamples/AxiomPitfall.md)).
+
+### Domain-specific safety properties
+
+These are theorems that state, in business terms, something the rules must always guarantee, such as
+"name and date of birth alone never block an account". Each is proven for every possible input.
+
+**Why they're needed.** The equivalence theorem proves that the evaluator matches the specification, but
+not that the specification is right. If the LLM mistranslated a rule, the evaluator computes the wrong rule
+faithfully. Consistency and coverage are generic: they catch contradictions and gaps, but not a rule that
+is coherent and simply wrong. Domain properties are written separately from the rules, from what the
+document is meant to achieve, and are checked against them. A mistranslated rule is likely to break one,
+and then `lake build` fails before any real input arrives.
+
+**Examples in this repo:**
+
+| Theorem | Guarantees |
+|---|---|
+| `encrypted_never_notifies` (`Basic`) | The encryption exception really overrides the notification rule. |
+| `block_needs_strong_identifier` (`Enforcement`) | Name and date of birth alone never block an account. |
+| `hardConflict_does_nothing` (`Enforcement`) | A namesake with a conflicting passport, national ID or date of birth is never touched. |
+| `informationRequest_does_nothing` (`Enforcement`) | An information request never restricts an account. |
+| `freeze_no_stricter_than_sanctions` (`Enforcement`) | Sanctions are never handled more leniently than an asset freeze on the same subject. |
+| `requiredStatus_ignores_later` (`Bitemporal`) | A decision on day `t` never uses information received after `t`. |
+| `overdue_stable`, `tippingOff_permanent` (`Obligations`) | A missed deadline or a breach can't later be undone. |
+| `loosensEarly_not_excused` (`Obligations`) | A later revocation, even a backdated one, can't excuse lifting a restriction early. |
+
+**Why "safety".** In software verification, a safety property says that something bad never happens:
+never block on a name alone, never use future information. A few of the theorems above are of other
+kinds. `freeze_no_stricter_than_sanctions` is monotonicity (a stricter letter never gives a more lenient
+action), and the stability theorems say that something can't change later.
+
+**Where human review pays off.** Each property is a short claim that a compliance expert can check
+against the source document without reading Lean. That is far easier than checking every rule line by
+line. The limit is that the properties catch only the errors someone thought to guard against: they
+narrow the space of undetected translation errors but don't close it.
 
 ## Examples
 
