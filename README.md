@@ -20,21 +20,28 @@ Every example follows the same four steps:
 2. **Evaluator**: a plain function computing the answer. It is the only thing that runs at runtime;
    no proof search per query.
 3. **Equivalence**: a theorem, proven once, that the evaluator agrees with the specification.
-4. **Properties of the rule set**: consistency (never two different actions), coverage (always some
-   action), and domain-specific safety properties, all checked before any input arrives.
+4. **Properties of the rule set**: consistency (never two conflicting actions, such as block and do
+   nothing; actions that add up, such as notify and log, can be required together), coverage where the
+   actions are alternative outcomes (always exactly one), and domain-specific safety properties, all
+   checked before any input arrives.
 
 Rules are not written as `axiom`s: an inconsistent rule set would then let Lean prove anything.
-`AxiomPitfall.lean` demonstrates this.
+`AxiomPitfall.lean` demonstrates this ([`AxiomPitfall.md`](ComplianceExamples/AxiomPitfall.md)).
 
 ## Examples
 
-| File | What it shows |
-|---|---|
-| [`Basic.lean`](ComplianceExamples/Basic.lean) | Breach notification with an encryption exception. The four steps in their simplest form, plus three-valued answers (required / not required / undetermined, with the questions that would settle it) proven sound for partial facts. |
-| [`AxiomPitfall.lean`](ComplianceExamples/AxiomPitfall.lean) | Two reasonable rules written as axioms contradict each other, and Lean then proves an unrelated conclusion. |
-| [`Enforcement.lean`](ComplianceExamples/Enforcement.lean) | Does a customer match the subject of an enforcement letter (asset freeze, sanctions, information request)? If so, block, suspend or do nothing. Prioritized identity rules (a conflicting passport or date of birth overrides agreeing names), proofs of consistency and coverage, and properties such as "name and date of birth alone never block" and "sanctions are never treated more leniently than a freeze". |
-| [`Bitemporal.lean`](ComplianceExamples/Bitemporal.lean) | Builds on `Enforcement`. Letters, revocations and backdated KYC corrections arrive as messages with a valid time and a transaction time, often late or out of order. Proves that the result doesn't depend on arrival order or duplicate delivery, and that a decision on day `t` never uses messages received after `t`. Models the account's current status and a reconciler, and runs a scenario with audit queries ("what did we know then vs. what do we know now"). |
-| [`Obligations.lean`](ComplianceExamples/Obligations.lean) | Builds on `Bitemporal`. Duties with deadlines (acknowledge letters, report restrictions, where a report filed before the restriction doesn't count), a contrary-to-duty obligation (report any period the account was under-restricted, e.g. because a letter arrived late), and prohibitions (tipping off the customer; lifting a restriction the rules still required that day). Proves that a missed deadline can never become met on time, that a prohibition breach is permanent, and that a later backdated revocation can't excuse an early lift. Shows a backdated correction discharging an open obligation. |
+Each Lean file has a companion guide (the **Guide** column below). It starts with what the example adds and
+how, in plain terms. Then it walks through the Lean code line by line, explaining each Lean construct the
+first time it appears, so no prior Lean knowledge is needed. Read the guides in table order, starting with
+[`Basic.md`](ComplianceExamples/Basic.md): each one explains only what is new.
+
+| File | Guide | What it shows |
+|---|---|---|
+| [`Basic.lean`](ComplianceExamples/Basic.lean) | [`Basic.md`](ComplianceExamples/Basic.md) | Breach notification with an encryption exception. The four steps in their simplest form, plus three-valued answers (required / not required / undetermined, with the questions that would settle it) proven sound for partial facts. |
+| [`AxiomPitfall.lean`](ComplianceExamples/AxiomPitfall.lean) | [`AxiomPitfall.md`](ComplianceExamples/AxiomPitfall.md) | Two reasonable rules written as axioms contradict each other, and Lean then proves an unrelated conclusion. |
+| [`Enforcement.lean`](ComplianceExamples/Enforcement.lean) | [`Enforcement.md`](ComplianceExamples/Enforcement.md) | Does a customer match the subject of an enforcement letter (asset freeze, sanctions, information request)? If so, block, suspend or do nothing. Prioritized identity rules (a conflicting passport or date of birth overrides agreeing names), proofs of consistency and coverage, and properties such as "name and date of birth alone never block" and "sanctions are never treated more leniently than a freeze". |
+| [`Bitemporal.lean`](ComplianceExamples/Bitemporal.lean) | [`Bitemporal.md`](ComplianceExamples/Bitemporal.md) | Builds on `Enforcement`. Letters, revocations and backdated KYC corrections arrive as messages with a valid time and a transaction time, often late or out of order. Proves that the result doesn't depend on arrival order or duplicate delivery, and that a decision on day `t` never uses messages received after `t`. Models the account's current status and a reconciler, and runs a scenario with audit queries ("what did we know then vs. what do we know now"). |
+| [`Obligations.lean`](ComplianceExamples/Obligations.lean) | [`Obligations.md`](ComplianceExamples/Obligations.md) | Builds on `Bitemporal`. Duties with deadlines (acknowledge letters, report restrictions, where a report filed before the restriction doesn't count), a contrary-to-duty obligation (report any period the account was under-restricted, e.g. because a letter arrived late), and prohibitions (tipping off the customer; lifting a restriction the rules still required that day). Proves that a missed deadline can never become met on time, that a prohibition breach is permanent, and that a later backdated revocation can't excuse an early lift. Shows a backdated correction discharging an open obligation. |
 
 The rules are invented for illustration and are not taken from any real regulation.
 

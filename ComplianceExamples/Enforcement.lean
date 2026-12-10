@@ -220,12 +220,23 @@ theorem required_iff {l : Letter} {c : Identity} {a : Action} :
 
 /-! ## Properties of the rule set -/
 
-/-- Consistency: the rules never require two different actions. -/
+/-- The actions are alternative outcomes for one account; the rules require at most one. -/
 theorem required_unique {l : Letter} {c : Identity} {a₁ a₂ : Action}
     (h₁ : Required l c a₁) (h₂ : Required l c a₂) : a₁ = a₂ :=
   (required_iff.mp h₁).symm.trans (required_iff.mp h₂)
 
-/-- Coverage: every letter and customer gets some action. -/
+/-- Two actions that can't both be carried out. Here any two different outcomes conflict.
+Where actions add up instead (in `Basic`, a breach requires both notifying and logging),
+only some pairs would. -/
+def Action.Conflicts (a b : Action) : Prop := a ≠ b
+
+/-- Consistency: the rules never require two conflicting actions. -/
+theorem required_consistent {l : Letter} {c : Identity} {a b : Action}
+    (hab : a.Conflicts b) : ¬ (Required l c a ∧ Required l c b) := by
+  rintro ⟨ha, hb⟩
+  exact hab (required_unique ha hb)
+
+/-- Coverage: every letter and customer gets some action, so with `required_unique`, exactly one. -/
 theorem required_total (l : Letter) (c : Identity) : ∃ a, Required l c a :=
   ⟨_, required_iff.mpr rfl⟩
 
