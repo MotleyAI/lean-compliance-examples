@@ -1,0 +1,16 @@
+[project]
+name = "compliance-deploy"
+version = "0.1.0"
+description = "Python clients for the Lean-verified compliance rules"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.7"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

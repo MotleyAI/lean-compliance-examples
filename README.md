@@ -90,6 +90,13 @@ lake build
 The build is the test suite: every theorem is checked, and the `#guard` lines evaluate the
 scenarios and fail the build if any answer changes.
 
+## Deploying
+
+[`deploying/`](deploying/README.md) shows how to call the evaluators in production. It has two
+runnable patterns: a compiled executable speaking JSON over stdio, and an in-process shared library
+called through ctypes. Both come with Python clients and tests. It also covers verified Rust via
+Aeneas.
+
 ## Related work
 
 - [Catala](https://catala-lang.org/): a language for legislation built around exceptions with priorities.

@@ -1,0 +1,23 @@
+name = "compliance_deploy"
+version = "0.1.0"
+defaultTargets = ["ComplianceDeploy", "DeployTests", "compliance-server"]
+# Share the parent's dependency checkouts instead of cloning them again.
+packagesDir = "../.lake/packages"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "compliance_examples"
+path = ".."
+
+[[lean_lib]]
+name = "ComplianceDeploy"
+
+[[lean_lib]]
+name = "DeployTests"
+
+[[lean_exe]]
+name = "compliance-server"
+root = "Main"

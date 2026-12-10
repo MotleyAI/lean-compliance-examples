@@ -1,0 +1,5 @@
+/.lake
+/ffi/build
+.venv/
+__pycache__/
+.pytest_cache/
