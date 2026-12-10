@@ -1,9 +1,9 @@
-import ComplianceExamples.Bitemporal
+import ComplianceExamples.«4_Bitemporal»
 
 /-!
-# Example 4: obligations, deadlines and prohibitions
+# Example 5: obligations, deadlines and prohibitions
 
-Example 3 computes the status an account *should have*. Compliance also involves duties to
+Example 4 computes the status an account *should have*. Compliance also involves duties to
 *act* by a deadline, and things you must *not* do. Duties can be met on time, met late,
 or missed. Some arise only because another duty was missed (contrary-to-duty obligations).
 
@@ -22,7 +22,7 @@ Rules (illustrative, not from any real regulation):
 Our own action log differs from the incoming message log: we write it, so it is in order and
 each entry's day is both when it happened and when we recorded it.
 
-Obligations are derived from what we know on day `t`, so they inherit example 3's bitemporal
+Obligations are derived from what we know on day `t`, so they inherit example 4's bitemporal
 behaviour. A backdated message can make an obligation disappear: the duty to report a gap goes
 away if a correction shows there was no gap. Once an obligation is missed, though, no later
 action makes it on time (`Obligation.overdue_stable`).
@@ -228,7 +228,7 @@ theorem loosensEarly_not_excused {log later : List Message} {c : CustomerId} {a 
 
 /-! ## Scenario
 
-Example 3's messages, plus what the bank did. On day 14 the account was blocked under L-9,
+Example 4's messages, plus what the bank did. On day 14 the account was blocked under L-9,
 which had applied since day 12, so days 12–13 were under-restricted: a gap to report by day 19.
 L-11 applied on day 27 only but arrived on day 31: another gap, never reported.
 -/
@@ -249,7 +249,7 @@ def acts : List Done := [
   ⟨.setStatus customer .active, 46⟩
 ]
 
--- Our action log matches what example 3's daily reconciler did.
+-- Our action log matches what example 4's daily reconciler did.
 #guard [10, 14, 25, 40, 46].all fun d =>
   actualStatus acts customer d == (simulate scenario ⟨customer, .active⟩ days).foldl
     (fun s (d', s') => if d' ≤ d then s' else s) .active

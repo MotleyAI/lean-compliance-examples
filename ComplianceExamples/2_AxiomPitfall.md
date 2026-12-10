@@ -1,4 +1,4 @@
-# Why rules aren't axioms (`AxiomPitfall.lean`)
+# Example 2: why rules aren't axioms (`2_AxiomPitfall.lean`)
 
 ## What this example shows
 
@@ -17,19 +17,19 @@ provable. `#print axioms` shows whether a theorem relies on any assumption of yo
 
 ## Walkthrough
 
-This walks through [`AxiomPitfall.lean`](AxiomPitfall.lean). It continues the numbering of
-[`Basic.md`](Basic.md) and explains only what is new. A bracketed number refers to the explanation with that
+This walks through [`2_AxiomPitfall.lean`](2_AxiomPitfall.lean). It continues the numbering of
+[`1_Basic.md`](1_Basic.md) and explains only what is new. A bracketed number refers to the explanation with that
 number:
 
 | Numbers | File |
 | --- | --- |
-| [1]–[37] | [`Basic.md`](Basic.md) |
+| [1]–[37] | [`1_Basic.md`](1_Basic.md) |
 | [38]–[42] | this file |
-| [43]–[73] | [`Enforcement.md`](Enforcement.md) |
-| [74]–[96] | [`Bitemporal.md`](Bitemporal.md) |
-| [97]–[113] | [`Obligations.md`](Obligations.md) |
+| [43]–[73] | [`3_Enforcement.md`](3_Enforcement.md) |
+| [74]–[96] | [`4_Bitemporal.md`](4_Bitemporal.md) |
+| [97]–[113] | [`5_Obligations.md`](5_Obligations.md) |
 
-The module comment [1] and namespace [2] work as in `Basic.lean`.
+The module comment [1] and namespace [2] work as in `1_Basic.lean`.
 
 ### Undefined types and statements (lines 18–22)
 
@@ -101,7 +101,7 @@ theorem must_close_account : MustCloseAccount incident :=
 account must be closed, which no rule mentions. Lean gives no warning: every step is valid; only the
 assumptions are at fault.
 
-That is why `Basic.lean` writes its rules as an inductive relation instead [9]. Its constructors define what
+That is why `1_Basic.lean` writes its rules as an inductive relation instead [9]. Its constructors define what
 counts as a proof of `Required`, but assume nothing. A bad rule set can then give wrong answers, but it can't
 make `False` provable.
 

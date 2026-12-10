@@ -7,7 +7,7 @@ Log every breach internally."*
 The pattern used throughout this repository:
 
 1. **Specification** — the rules as an inductive relation, one constructor per rule.
-   A bad rule set cannot make the logic inconsistent (compare `AxiomPitfall.lean`).
+   A bad rule set cannot make the logic inconsistent (compare `2_AxiomPitfall.lean`).
 2. **Evaluator** — a plain function that computes the answer.
 3. **Equivalence** — a theorem, proven once, that the evaluator agrees with the specification.
 4. **Properties of the rule set** — theorems checked before any input arrives.

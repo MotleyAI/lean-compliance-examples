@@ -1,4 +1,4 @@
-# Example 4: obligations, deadlines and prohibitions (`Obligations.lean`)
+# Example 5: obligations, deadlines and prohibitions (`5_Obligations.lean`)
 
 ## What this example adds
 
@@ -38,15 +38,15 @@ gap never reported, a tipping-off, an early lift, and a backdated correction tha
 
 ## Walkthrough
 
-This walks through [`Obligations.lean`](Obligations.lean). It continues the numbering of the earlier
+This walks through [`5_Obligations.lean`](5_Obligations.lean). It continues the numbering of the earlier
 walkthroughs and explains only what is new. A bracketed number refers to the explanation with that number:
 
 | Numbers | File |
 | --- | --- |
-| [1]–[37] | [`Basic.md`](Basic.md) |
-| [38]–[42] | [`AxiomPitfall.md`](AxiomPitfall.md) |
-| [43]–[73] | [`Enforcement.md`](Enforcement.md) |
-| [74]–[96] | [`Bitemporal.md`](Bitemporal.md) |
+| [1]–[37] | [`1_Basic.md`](1_Basic.md) |
+| [38]–[42] | [`2_AxiomPitfall.md`](2_AxiomPitfall.md) |
+| [43]–[73] | [`3_Enforcement.md`](3_Enforcement.md) |
+| [74]–[96] | [`4_Bitemporal.md`](4_Bitemporal.md) |
 | [97]–[113] | this file |
 
 The file imports `Bitemporal` [74] and opens both earlier namespaces at once (`open Enforcement Bitemporal`,

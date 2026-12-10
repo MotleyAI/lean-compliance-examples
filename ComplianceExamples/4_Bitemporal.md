@@ -1,4 +1,4 @@
-# Example 3: messages over time (`Bitemporal.lean`)
+# Example 4: messages over time (`4_Bitemporal.lean`)
 
 ## What this example adds
 
@@ -41,16 +41,16 @@ status required by what we knew then differs from what we now know was required.
 
 ## Walkthrough
 
-This walks through [`Bitemporal.lean`](Bitemporal.lean). It continues the numbering of the earlier
+This walks through [`4_Bitemporal.lean`](4_Bitemporal.lean). It continues the numbering of the earlier
 walkthroughs and explains only what is new. A bracketed number refers to the explanation with that number:
 
 | Numbers | File |
 | --- | --- |
-| [1]–[37] | [`Basic.md`](Basic.md) |
-| [38]–[42] | [`AxiomPitfall.md`](AxiomPitfall.md) |
-| [43]–[73] | [`Enforcement.md`](Enforcement.md) |
+| [1]–[37] | [`1_Basic.md`](1_Basic.md) |
+| [38]–[42] | [`2_AxiomPitfall.md`](2_AxiomPitfall.md) |
+| [43]–[73] | [`3_Enforcement.md`](3_Enforcement.md) |
 | [74]–[96] | this file |
-| [97]–[113] | [`Obligations.md`](Obligations.md) |
+| [97]–[113] | [`5_Obligations.md`](5_Obligations.md) |
 
 Unlike the earlier files, this one has no inductive specification of its own. Proof states shown are Lean's
 real output.
@@ -58,7 +58,7 @@ real output.
 ### Setup (lines 1–35)
 
 ```lean
-import ComplianceExamples.Enforcement
+import ComplianceExamples.«3_Enforcement»
 ...
 namespace Bitemporal
 
@@ -66,8 +66,9 @@ open Enforcement
 ```
 
 **[74] `import`.** Makes another file's definitions available. It must come before anything else in the file.
-`ComplianceExamples.Enforcement` refers to the file `ComplianceExamples/Enforcement.lean`. The earlier files
-needed no imports, because everything they used is built into Lean.
+`ComplianceExamples.«3_Enforcement»` refers to the file `ComplianceExamples/3_Enforcement.lean`. A name can't
+start with a digit, so the `«…»` quotes are needed around `3_Enforcement`. The earlier files needed no imports,
+because everything they used is built into Lean.
 
 **[75] `open`.** Lets you use names from a namespace [2] without its prefix: `evaluate` instead of
 `Enforcement.evaluate`, `Action` instead of `Enforcement.Action`.

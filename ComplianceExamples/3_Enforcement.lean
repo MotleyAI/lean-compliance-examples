@@ -1,5 +1,5 @@
 /-!
-# Example 2: enforcement letters
+# Example 3: enforcement letters
 
 A letter (asset freeze, sanctions designation or information request) names a subject.
 We decide whether a customer record is that subject, then whether to block the account,

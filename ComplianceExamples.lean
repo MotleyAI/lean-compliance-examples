@@ -1,5 +1,5 @@
-import ComplianceExamples.Basic
-import ComplianceExamples.AxiomPitfall
-import ComplianceExamples.Enforcement
-import ComplianceExamples.Bitemporal
-import ComplianceExamples.Obligations
+import ComplianceExamples.«1_Basic»
+import ComplianceExamples.«2_AxiomPitfall»
+import ComplianceExamples.«3_Enforcement»
+import ComplianceExamples.«4_Bitemporal»
+import ComplianceExamples.«5_Obligations»

@@ -1,4 +1,4 @@
-# Example 1: breach notification (`Basic.lean`)
+# Example 1: breach notification (`1_Basic.lean`)
 
 ## What this example shows
 
@@ -25,7 +25,7 @@ whether there was a breach.
 
 ## Walkthrough
 
-This walks through [`Basic.lean`](Basic.lean) from top to bottom. Each Lean construct is explained the first
+This walks through [`1_Basic.lean`](1_Basic.lean) from top to bottom. Each Lean construct is explained the first
 time it appears and given a number in brackets, e.g. **[7]**. Later uses refer back to that number instead of
 explaining it again.
 
@@ -35,10 +35,10 @@ numbering:
 | Numbers | File |
 | --- | --- |
 | [1]–[37] | this file |
-| [38]–[42] | [`AxiomPitfall.md`](AxiomPitfall.md) |
-| [43]–[73] | [`Enforcement.md`](Enforcement.md) |
-| [74]–[96] | [`Bitemporal.md`](Bitemporal.md) |
-| [97]–[113] | [`Obligations.md`](Obligations.md) |
+| [38]–[42] | [`2_AxiomPitfall.md`](2_AxiomPitfall.md) |
+| [43]–[73] | [`3_Enforcement.md`](3_Enforcement.md) |
+| [74]–[96] | [`4_Bitemporal.md`](4_Bitemporal.md) |
+| [97]–[113] | [`5_Obligations.md`](5_Obligations.md) |
 
 Proof states shown below (the lines above and below `⊢`) are Lean's real output, printed with
 `trace_state`. Lines above `⊢` are what you have; the line after `⊢` is what is left to prove.
@@ -142,7 +142,7 @@ inductive Required : Facts → Action → Prop
 
 **[9] The list is closed.** As with [5], these two constructors are the *only* ways to prove `Required`. That
 is what makes the next two theorems possible: they show something is *not* required by checking that no rule
-applies. Rules written as `axiom`s have no such list (see `AxiomPitfall.lean`).
+applies. Rules written as `axiom`s have no such list (see `2_AxiomPitfall.lean`).
 
 ### Properties of the rules (lines 40–53)
 

@@ -1,4 +1,4 @@
-# Example 2: enforcement letters (`Enforcement.lean`)
+# Example 3: enforcement letters (`3_Enforcement.lean`)
 
 ## What this example adds
 
@@ -42,16 +42,16 @@ equivalence, properties):
 
 ## Walkthrough
 
-This walks through [`Enforcement.lean`](Enforcement.lean). It continues the numbering of the earlier
+This walks through [`3_Enforcement.lean`](3_Enforcement.lean). It continues the numbering of the earlier
 walkthroughs and explains only what is new. A bracketed number refers to the explanation with that number:
 
 | Numbers | File |
 | --- | --- |
-| [1]–[37] | [`Basic.md`](Basic.md) |
-| [38]–[42] | [`AxiomPitfall.md`](AxiomPitfall.md) |
+| [1]–[37] | [`1_Basic.md`](1_Basic.md) |
+| [38]–[42] | [`2_AxiomPitfall.md`](2_AxiomPitfall.md) |
 | [43]–[73] | this file |
-| [74]–[96] | [`Bitemporal.md`](Bitemporal.md) |
-| [97]–[113] | [`Obligations.md`](Obligations.md) |
+| [74]–[96] | [`4_Bitemporal.md`](4_Bitemporal.md) |
+| [97]–[113] | [`5_Obligations.md`](5_Obligations.md) |
 
 Proof states shown are Lean's real output.
 

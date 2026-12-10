@@ -1,11 +1,11 @@
 /-!
-# Why not write the rules as `axiom`s
+# Example 2: why not write the rules as `axiom`s
 
 Two rules taken from different sections of the same document, each reasonable on its own,
 plus one extracted fact. Together they are inconsistent, so Lean proves anything — here,
 that the account must be closed, which no rule mentions. Nothing warns you.
 
-`Basic.lean` avoids this by making the rules constructors of an inductive relation:
+`1_Basic.lean` avoids this by making the rules constructors of an inductive relation:
 a contradictory rule set then just relates some facts to several actions, which a theorem
 about the rule set can detect.
 

@@ -1,7 +1,7 @@
-import ComplianceExamples.Enforcement
+import ComplianceExamples.«3_Enforcement»
 
 /-!
-# Example 3: bitemporal state and out-of-order messages
+# Example 4: bitemporal state and out-of-order messages
 
 Builds on `Enforcement`. Letters, revocations and customer-record (KYC) corrections arrive as
 messages, often late, backdated, duplicated or out of order. Each message carries two times:
@@ -91,7 +91,7 @@ tie, both count, so the more severe outcome wins. -/
 def currentKyc (log : List Message) (t v : Day) (cust : CustomerId) (m : Message) : Bool :=
   kycVisible t v cust m && !log.any (fun m' => kycVisible t v cust m' && supersedes m m')
 
-/-- The action a letter message requires against a record message (example 2's rules). -/
+/-- The action a letter message requires against a record message (example 3's rules). -/
 def actionFor (letterMsg kycMsg : Message) : Action :=
   match letterMsg.payload, kycMsg.payload with
   | .letter _ kind subject _, .kycUpdate _ record => evaluate ⟨kind, subject⟩ record
